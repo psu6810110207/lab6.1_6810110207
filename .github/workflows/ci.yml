@@ -1,0 +1,40 @@
+name: Makefile CI
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with makefile4
+        working-directory: c
+        run: |
+          cp makefile4 makefile
+          make hellomake
+          ./hellomake
+
+  check-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install black pylint pytest
+      - name: Format check
+        working-directory: python
+        run: black --check testblack.py
+      - name: Lint
+        working-directory: python
+        run: pylint --disable=R,C --exit-zero testlint.py
+
+  deploy:
+    needs: [build-c, check-python]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying..."
